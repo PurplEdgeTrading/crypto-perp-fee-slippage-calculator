@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Perpetual Fee, Slippage &amp; Funding-Rate Cost Calculator | PurplEdge (free, MIT)</title>
+<meta name="description" content="Free educational calculator for crypto perpetual contracts: maker and taker round-trip fees, slippage, the exact break-even exit price for longs and shorts, and the funding-rate holding cost over 1h, 4h or 8h intervals.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crypto Perpetual Fee, Slippage &amp; Funding-Rate Cost Calculator">
+<meta property="og:description" content="Free bilingual (Hebrew / English) educational arithmetic tool for perpetual futures fees, slippage, break-even move and funding cost.">
+<meta property="og:url" content="https://purpledge.io/tools/crypto-perp-fee-slippage-calculator/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Crypto Perpetual Fee, Slippage & Funding-Rate Cost Calculator",
+  "url": "https://purpledge.io/tools/crypto-perp-fee-slippage-calculator/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": ["en", "he"],
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "description": "Free educational arithmetic tool for crypto perpetual contracts: entry and exit fees on notional, estimated slippage, total execution friction, the exact break-even exit price for long and short positions, and the estimated funding-rate holding cost with an illustrative annualized equivalent. Not investment advice.",
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "PURPLEDGE TECHNOLOGIES LTD",
+    "alternateName": "פרפלאדג' טכנולוגיות בע\"מ",
+    "legalName": "PURPLEDGE TECHNOLOGIES LTD",
+    "url": "https://purpledge.io",
+    "email": "contact@purpledge.io",
+    "identifier": "517382255",
+    "foundingDate": "2026-07-27",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Habanim St",
+      "addressLocality": "Pardes Hana",
+      "addressCountry": "Israel"
+    }
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I calculate round-trip fees and the break-even move on a crypto perpetual?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Fees are charged on the position notional, not on the margin. A $10,000 position with an illustrative 0.05% taker fee on entry and on exit costs $5 + $5 = $10. Add an estimated 2 bps (0.02%) of round-trip slippage, which is $2, and the total execution friction is $12, or 0.12% of notional. For a long entered at $60,000, the exact break-even exit price, with the exit fee charged at the exit price, is $60,000 x 1.0007 / 0.9995, about $60,072.04, a move of about 0.12%. Fee tiers differ between exchanges, so verify your own."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does leverage change the fees I pay?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Leverage does not change the fee rate, but it changes the notional the rate is applied to. $1,000 of margin at 10x is a $10,000 position, so a 0.05% taker fee is $5 per side, which is 0.5% of the margin on each side. The break-even price move in percent stays the same at any position size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who pays the funding rate on a perpetual contract?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When the funding rate is positive, longs pay and shorts receive. When it is negative, shorts pay and longs receive. Each payment is the position notional multiplied by the rate at a funding timestamp: $10,000 at +0.01% is $1.00 per interval. Funding rates change every interval, and exchanges use different interval lengths, such as 1, 4 or 8 hours, which they may change."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the annualized equivalent funding rate mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It is plain arithmetic: rate per interval x (24 / interval hours) x 365. A constant 0.01% every 8 hours gives 0.01% x 3 x 365 = 10.95% a year. It is an illustrative conversion only. It is not a yield, a return or a forecast, because real funding rates change every interval."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0b0714;--bg2:#120b22;--card:#170f2b;--card2:#1e1438;--line:#2e2150;
+  --txt:#ece8f6;--mut:#a59cbf;--pur:#8b5cf6;--pur2:#a78bfa;--cy:#22d3ee;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 80% -10%,#24124a 0%,transparent 60%),var(--bg);
+  color:var(--txt);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+a{color:var(--cy)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.brand{font-weight:800;letter-spacing:.5px;font-size:18px}
+.brand span{color:var(--pur2)}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{background:transparent;color:var(--mut);border:0;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--pur);color:#fff}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.2;margin:18px 0 6px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:760px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tabs button{flex:1 1 220px;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.tabs button[aria-selected="true"]{color:#fff;border-color:var(--pur);box-shadow:0 0 0 1px var(--pur) inset;background:var(--card2)}
+.panel{display:none}
+.panel.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.panel.on{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{font-size:16px;margin:0 0 12px;color:var(--pur2)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,select{width:100%;background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+input[readonly]{opacity:.75}
+input:focus,select:focus{outline:2px solid var(--pur);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input{flex:1;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.seg button{background:var(--bg2);color:var(--mut);border:0;padding:0 12px;min-height:40px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--pur);color:#fff}
+.seg.wide{display:flex;width:100%}
+.seg.wide button{flex:1}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pre button{background:var(--bg2);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.pre button[aria-pressed="true"]{border-color:var(--pur);color:#fff;background:rgba(139,92,246,.25)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label{margin-top:0}
+.spec{font-size:12px;color:var(--mut);margin-top:8px}
+.out{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:baseline}
+.out dt{color:var(--mut);font-size:13px}
+.out dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:end}
+.big{font-size:26px;color:var(--cy)}
+.hr{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+.eq{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:rgba(139,92,246,.07);font-size:13px}
+.eq strong{color:var(--pur2)}
+.flow{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:800;border:1px solid var(--line)}
+.flow.pay{background:rgba(248,113,113,.12);color:var(--bad);border-color:rgba(248,113,113,.45)}
+.flow.receive{background:rgba(52,211,153,.10);color:var(--ok);border-color:rgba(52,211,153,.45)}
+.flow.none{color:var(--mut)}
+.err{color:var(--warn);font-size:12px;min-height:1em;margin-top:6px}
+.hide{display:none}
+.sec{margin-top:22px}
+.sec h2{font-size:19px;margin:0 0 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);margin:8px 0 0}
+.disc{margin-top:26px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2);font-size:13px;color:var(--mut)}
+.disc p{margin:0 0 10px}
+.disc p:last-child{margin:0}
+footer{margin-top:16px;font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">PURPL<span>EDGE</span></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-he" lang="he">עברית</button>
+    <button type="button" id="lang-en" aria-pressed="true">English</button>
+  </div>
+</header>
+
+<main>
+<h1 data-i18n="h1">Crypto Perpetual Fee, Slippage &amp; Funding-Rate Cost Calculator</h1>
+<p class="lead" data-i18n="lead">Free educational arithmetic for crypto perpetual contracts: see what maker and taker fees and slippage cost on a round trip, the exact price move a long or a short needs just to break even, and what funding could cost or pay over a holding period. Everything runs in your browser. Nothing is sent anywhere.</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t1" aria-selected="true" aria-controls="p1" data-i18n="tab1">1 · Round-Trip Fees, Slippage &amp; Break-Even</button>
+  <button type="button" role="tab" id="t2" aria-selected="false" aria-controls="p2" data-i18n="tab2">2 · Funding-Rate Holding Cost</button>
+</div>
+
+<!-- TAB 1 -->
+<section class="panel on" id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="card">
+    <h2 data-i18n="inputs">Inputs</h2>
+    <label data-i18n="sizeMode">Position size entered as</label>
+    <div class="seg wide" role="group" aria-label="Size mode" data-g="mode">
+      <button type="button" data-v="notional" aria-pressed="true" data-i18n="modeN">Notional ($)</button>
+      <button type="button" data-v="margin" aria-pressed="false" data-i18n="modeM">Margin $ × Leverage</button>
+    </div>
+    <div id="a-mwrap" class="hide">
+      <div class="two" style="margin-top:12px">
+        <div><label for="a-margin" data-i18n="margin">Margin ($)</label>
+          <input id="a-margin" type="number" inputmode="decimal" min="0" step="any" value="1000"></div>
+        <div><label for="a-lev" data-i18n="lev">Leverage (×)</label>
+          <input id="a-lev" type="number" inputmode="decimal" min="0" step="any" value="10"></div>
+      </div>
+    </div>
+    <label for="a-notional" data-i18n="notional">Notional position size ($)</label>
+    <input id="a-notional" type="number" inputmode="decimal" min="0" step="any" value="10000">
+
+    <label for="a-fe" data-i18n="feeIn">Entry fee rate (%)</label>
+    <input id="a-fe" type="number" inputmode="decimal" min="0" step="any" value="0.05">
+    <div class="pre" data-for="a-fe">
+      <button type="button" data-rate="0.02" aria-pressed="false" data-i18n="pMaker">Maker 0.02%</button>
+      <button type="button" data-rate="0.05" aria-pressed="true" data-i18n="pTaker">Taker 0.05%</button>
+      <button type="button" data-rate="" aria-pressed="false" data-i18n="pCustom">Custom</button>
+    </div>
+    <label for="a-fx" data-i18n="feeOut">Exit fee rate (%)</label>
+    <input id="a-fx" type="number" inputmode="decimal" min="0" step="any" value="0.05">
+    <div class="pre" data-for="a-fx">
+      <button type="button" data-rate="0.02" aria-pressed="false" data-i18n="pMaker">Maker 0.02%</button>
+      <button type="button" data-rate="0.05" aria-pressed="true" data-i18n="pTaker">Taker 0.05%</button>
+      <button type="button" data-rate="" aria-pressed="false" data-i18n="pCustom">Custom</button>
+    </div>
+    <p class="spec" data-i18n="presetNote">Maker 0.02% and Taker 0.05% are illustrative defaults only. Verify your exchange fee tier.</p>
+
+    <label for="a-slip" data-i18n="slip">Estimated round-trip slippage</label>
+    <div class="row">
+      <input id="a-slip" type="number" inputmode="decimal" min="0" step="any" value="2">
+      <div class="seg" role="group" aria-label="Slippage unit" data-g="slipu">
+        <button type="button" data-v="bps" aria-pressed="true">bps</button>
+        <button type="button" data-v="pct" aria-pressed="false">%</button>
+      </div>
+    </div>
+    <label for="a-price" data-i18n="price">Entry price ($)</label>
+    <input id="a-price" type="number" inputmode="decimal" min="0" step="any" value="60000">
+    <label data-i18n="side">Side</label>
+    <div class="seg wide" role="group" aria-label="Side" data-g="sideA">
+      <button type="button" data-v="long" aria-pressed="true" data-i18n="long">Long</button>
+      <button type="button" data-v="short" aria-pressed="false" data-i18n="short">Short</button>
+    </div>
+    <div class="err" id="a-err" role="alert"></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <h2 data-i18n="results">Results</h2>
+    <dl class="out">
+      <dt data-i18n="rEntry">Entry fee</dt><dd id="a-ef">-</dd>
+      <dt data-i18n="rExit">Exit fee (at entry price)</dt><dd id="a-xf">-</dd>
+      <dt data-i18n="rFees">Total trading fees</dt><dd id="a-tf">-</dd>
+      <dt data-i18n="rSlip">Estimated slippage cost</dt><dd id="a-sc">-</dd>
+      <div class="hr"></div>
+      <dt data-i18n="rFric">Total execution friction</dt><dd id="a-fr">-</dd>
+      <dt data-i18n="rMovePct">Price move to break even (%)</dt><dd id="a-mp">-</dd>
+      <dt data-i18n="rMoveUsd">Price move to break even ($)</dt><dd id="a-mu">-</dd>
+      <div class="hr"></div>
+      <dt data-i18n="rBe">Break-even exit price</dt><dd class="big" id="a-be">-</dd>
+    </dl>
+    <div class="eq" id="a-eq"></div>
+    <p class="note" data-i18n="note1">Fees and slippage are charged on notional, not on margin. The break-even exit price is solved exactly with the exit fee charged on the exit notional: long = entry × (1 + entry fee + slippage) / (1 − exit fee); short = entry × (1 − entry fee − slippage) / (1 + exit fee). Actual slippage can be larger, especially in fast or thin markets.</p>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
+  <div class="card">
+    <h2 data-i18n="inputs">Inputs</h2>
+    <label for="b-notional" data-i18n="notional">Notional position size ($)</label>
+    <input id="b-notional" type="number" inputmode="decimal" min="0" step="any" value="10000">
+    <label for="b-rate" data-i18n="rate">Funding rate per interval (%, can be negative)</label>
+    <input id="b-rate" type="number" inputmode="decimal" step="any" value="0.01">
+    <label for="b-int" data-i18n="interval">Funding interval (hours)</label>
+    <div class="row">
+      <input id="b-int" type="number" inputmode="decimal" min="0" step="any" value="8">
+      <div class="seg" role="group" aria-label="Interval presets" data-g="intp">
+        <button type="button" data-v="1" aria-pressed="false">1h</button>
+        <button type="button" data-v="4" aria-pressed="false">4h</button>
+        <button type="button" data-v="8" aria-pressed="true">8h</button>
+      </div>
+    </div>
+    <p class="spec" data-i18n="intNote">8h is a common default. Exchanges use different intervals and may change them dynamically. Check the contract page.</p>
+    <label for="b-dur" data-i18n="dur">Holding duration</label>
+    <div class="row">
+      <input id="b-dur" type="number" inputmode="decimal" min="0" step="any" value="7">
+      <div class="seg" role="group" aria-label="Duration unit" data-g="duru">
+        <button type="button" data-v="days" aria-pressed="true" data-i18n="days">Days</button>
+        <button type="button" data-v="hours" aria-pressed="false" data-i18n="hours">Hours</button>
+      </div>
+    </div>
+    <label data-i18n="side">Side</label>
+    <div class="seg wide" role="group" aria-label="Side" data-g="sideB">
+      <button type="button" data-v="long" aria-pressed="true" data-i18n="long">Long</button>
+      <button type="button" data-v="short" aria-pressed="false" data-i18n="short">Short</button>
+    </div>
+    <div class="err" id="b-err" role="alert"></div>
+  </div>
+  <div class="card" aria-live="polite">
+    <h2 data-i18n="results">Results</h2>
+    <dl class="out">
+      <dt data-i18n="rInt">Funding intervals in period</dt><dd id="b-n">-</dd>
+      <dt data-i18n="rPer">Estimated funding per interval</dt><dd id="b-per">-</dd>
+      <div class="hr"></div>
+      <dt data-i18n="rCum">Cumulative funding over the holding period</dt><dd class="big" id="b-cum">-</dd>
+      <dt data-i18n="rAnn">Annualized equivalent rate (illustrative only)</dt><dd id="b-ann">-</dd>
+    </dl>
+    <div class="flow none" id="b-flow">-</div>
+    <p class="note" data-i18n="note2">Sign convention: positive = you pay, negative = you receive. Positive funding: longs pay, shorts receive. Negative funding: shorts pay, longs receive. Funding rates change every interval, so this is an estimate at a constant rate and notional. Only full intervals are counted; the real count depends on when you open relative to funding timestamps. Annualized equivalent = rate × (24 / interval hours) × 365: pure arithmetic, not a yield or a profit figure.</p>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <h2 data-i18n="faqH">Frequently asked questions</h2>
+  <details open><summary data-i18n="q1">How do I calculate round-trip fees and the break-even move on a crypto perpetual?</summary><p data-i18n="a1">Fees are charged on the position notional, not on the margin. A $10,000 position with an illustrative 0.05% taker fee on entry and on exit costs $5 + $5 = $10. Add an estimated 2 bps (0.02%) of round-trip slippage, which is $2, and the total execution friction is $12, or 0.12% of notional. For a long entered at $60,000, the exact break-even exit price, with the exit fee charged at the exit price, is $60,000 x 1.0007 / 0.9995, about $60,072.04, a move of about 0.12%. Fee tiers differ between exchanges, so verify your own.</p></details>
+  <details><summary data-i18n="q2">Does leverage change the fees I pay?</summary><p data-i18n="a2">Leverage does not change the fee rate, but it changes the notional the rate is applied to. $1,000 of margin at 10x is a $10,000 position, so a 0.05% taker fee is $5 per side, which is 0.5% of the margin on each side. The break-even price move in percent stays the same at any position size.</p></details>
+  <details><summary data-i18n="q3">Who pays the funding rate on a perpetual contract?</summary><p data-i18n="a3">When the funding rate is positive, longs pay and shorts receive. When it is negative, shorts pay and longs receive. Each payment is the position notional multiplied by the rate at a funding timestamp: $10,000 at +0.01% is $1.00 per interval. Funding rates change every interval, and exchanges use different interval lengths, such as 1, 4 or 8 hours, which they may change.</p></details>
+  <details><summary data-i18n="q4">What does the annualized equivalent funding rate mean?</summary><p data-i18n="a4">It is plain arithmetic: rate per interval x (24 / interval hours) x 365. A constant 0.01% every 8 hours gives 0.01% x 3 x 365 = 10.95% a year. It is an illustrative conversion only. It is not a yield, a return or a forecast, because real funding rates change every interval.</p></details>
+</section>
+
+<section class="disc" aria-label="Disclaimer">
+  <p lang="en" dir="ltr">Nothing here is investment advice, investment marketing or portfolio management as defined in Israel Regulation of Investment Advice, Investment Marketing and Investment Portfolio Management Law, 5755-1995. Educational arithmetic tool only. Trading crypto derivatives involves substantial risk of financial loss.</p>
+  <p lang="he" dir="rtl">מידע כללי ולימודי בלבד. אין בו ייעוץ השקעות, שיווק השקעות או ניהול תיקי השקעות לפי חוק הסדרת העיסוק בייעוץ השקעות, בשיווק השקעות ובניהול תיקי השקעות, התשנ"ה-1995. כלי חישוב מתמטי בלבד. מסחר בנגזרי קריפטו כרוך בסיכון משמעותי להפסד כספי.</p>
+</section>
+</main>
+
+<footer>
+  <span data-i18n="foot">Open-source (MIT) · No tracking · No exchange connection · No orders sent</span><br>
+  © 2026 <a href="https://purpledge.io">PURPLEDGE TECHNOLOGIES LTD</a> · 517382255 · contact@purpledge.io
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var T={he:{
+  h1:"מחשבון עמלות, החלקה ועלות מימון (Funding) לחוזים פרפטואליים בקריפטו",
+  lead:"חישוב לימודי חינמי לחוזים פרפטואליים בקריפטו: כמה עולות עמלות מייקר וטייקר והחלקה בעסקה הלוך-חזור, מהי תנועת המחיר המדויקת שלונג או שורט צריכים רק כדי להגיע לאיזון, וכמה מימון (Funding) עשוי לעלות או להתקבל לאורך תקופת החזקה. הכול רץ בדפדפן שלכם. שום מידע לא נשלח.",
+  tab1:"1 · עמלות הלוך-חזור, החלקה ונקודת איזון",tab2:"2 · עלות החזקה לפי שיעור מימון",
+  inputs:"נתונים",results:"תוצאות",sizeMode:"גודל הפוזיציה מוזן כ-",modeN:"שווי נקוב ($)",modeM:"בטחונות $ × מינוף",
+  margin:"בטחונות / מרג'ין ($)",lev:"מינוף (×)",notional:"שווי נקוב של הפוזיציה ($)",
+  feeIn:"שיעור עמלת כניסה (%)",feeOut:"שיעור עמלת יציאה (%)",pMaker:"מייקר 0.02%",pTaker:"טייקר 0.05%",pCustom:"מותאם אישית",
+  presetNote:"מייקר 0.02% וטייקר 0.05% הם ערכי ברירת מחדל להמחשה בלבד. אמתו את דרגת העמלות שלכם בבורסה.",
+  slip:"החלקה משוערת הלוך-חזור",price:"מחיר כניסה ($)",side:"כיוון",long:"לונג",short:"שורט",
+  rEntry:"עמלת כניסה",rExit:"עמלת יציאה (לפי מחיר הכניסה)",rFees:"סך עמלות מסחר",rSlip:"עלות החלקה משוערת",
+  rFric:"סך חיכוך ביצוע",rMovePct:"תנועת מחיר לנקודת איזון (%)",rMoveUsd:"תנועת מחיר לנקודת איזון ($)",rBe:"מחיר יציאה באיזון",
+  note1:"עמלות והחלקה נגבות על השווי הנקוב ולא על הבטחונות. מחיר האיזון מחושב במדויק כשעמלת היציאה נגבית על השווי הנקוב ביציאה: לונג = כניסה × (1 + עמלת כניסה + החלקה) / (1 − עמלת יציאה); שורט = כניסה × (1 − עמלת כניסה − החלקה) / (1 + עמלת יציאה). ההחלקה בפועל יכולה להיות גדולה יותר, במיוחד בשוק מהיר או דליל.",
+  rate:"שיעור מימון לאינטרוול (%, יכול להיות שלילי)",interval:"אינטרוול מימון (שעות)",
+  intNote:"8 שעות הוא ברירת מחדל נפוצה. בורסות משתמשות באינטרוולים שונים ועשויות לשנות אותם באופן דינמי. בדקו בעמוד החוזה.",
+  dur:"משך החזקה",days:"ימים",hours:"שעות",
+  rInt:"מספר אינטרוולים בתקופה",rPer:"מימון משוער לאינטרוול",rCum:"מימון מצטבר לאורך תקופת ההחזקה",rAnn:"שיעור שנתי שקול (להמחשה בלבד)",
+  note2:"מוסכמת סימן: חיובי = אתם משלמים, שלילי = אתם מקבלים. מימון חיובי: הלונגים משלמים והשורטים מקבלים. מימון שלילי: השורטים משלמים והלונגים מקבלים. שיעורי המימון משתנים בכל אינטרוול, ולכן זו הערכה בשיעור ובשווי נקוב קבועים. נספרים רק אינטרוולים מלאים; המספר בפועל תלוי במועד הפתיחה ביחס לחותמות הזמן של המימון. שיעור שנתי שקול = שיעור × (24 / שעות אינטרוול) × 365: חשבון בלבד, לא תשואה ולא נתון רווח.",
+  faqH:"שאלות נפוצות",
+  q1:"איך מחשבים עמלות הלוך-חזור ותנועת איזון בחוזה פרפטואלי בקריפטו?",
+  a1:"העמלות נגבות על השווי הנקוב של הפוזיציה ולא על הבטחונות. פוזיציה של $10,000 עם עמלת טייקר להמחשה של 0.05% בכניסה וביציאה עולה $5 + $5 = $10. מוסיפים החלקה משוערת הלוך-חזור של 2 נקודות בסיס (0.02%), כלומר $2, וסך חיכוך הביצוע הוא $12, או 0.12% מהשווי הנקוב. בלונג שנכנס ב-$60,000, מחיר היציאה המדויק באיזון, כשעמלת היציאה נגבית לפי מחיר היציאה, הוא $60,000 x 1.0007 / 0.9995, כ-$60,072.04, תנועה של כ-0.12%. דרגות העמלות שונות מבורסה לבורסה, לכן אמתו את שלכם.",
+  q2:"האם המינוף משנה את העמלות שאני משלם?",
+  a2:"המינוף לא משנה את שיעור העמלה, אבל הוא משנה את השווי הנקוב שעליו השיעור מוחל. $1,000 בטחונות במינוף 10x הם פוזיציה של $10,000, כך שעמלת טייקר של 0.05% היא $5 לכל צד, כלומר 0.5% מהבטחונות בכל צד. תנועת המחיר לאיזון באחוזים נשארת זהה בכל גודל פוזיציה.",
+  q3:"מי משלם את שיעור המימון בחוזה פרפטואלי?",
+  a3:"כששיעור המימון חיובי, הלונגים משלמים והשורטים מקבלים. כשהוא שלילי, השורטים משלמים והלונגים מקבלים. כל תשלום הוא השווי הנקוב של הפוזיציה כפול השיעור בחותמת זמן של מימון: $10,000 ב-+0.01% הם $1.00 לאינטרוול. שיעורי המימון משתנים בכל אינטרוול, ובורסות משתמשות באורכי אינטרוול שונים, כמו 1, 4 או 8 שעות, ועשויות לשנות אותם.",
+  q4:"מה המשמעות של שיעור מימון שנתי שקול?",
+  a4:"זה חשבון פשוט: שיעור לאינטרוול x (24 / שעות אינטרוול) x 365. שיעור קבוע של 0.01% כל 8 שעות נותן 0.01% x 3 x 365 = 10.95% בשנה. זו המרה להמחשה בלבד. זו לא תשואה ולא תחזית, כי שיעורי מימון אמיתיים משתנים בכל אינטרוול.",
+  foot:"קוד פתוח (MIT) · ללא מעקב · ללא חיבור לבורסה · לא נשלחות פקודות",
+  eqA:"{side}: כמות {q} יחידות. החיכוך הוא {f} מהשווי הנקוב.",eqB:"מחיר האיזון {dir} ממחיר הכניסה ב-{m}.",above:"גבוה",below:"נמוך",
+  fPay:"מימון {rs}: ה{payer} משלמים. אתם ({you}) משלמים כ-{amt} לאינטרוול.",
+  fRecv:"מימון {rs}: ה{payer} משלמים. אתם ({you}) מקבלים כ-{amt} לאינטרוול.",
+  fNone:"שיעור מימון אפס: אין תשלום באף צד.",pos:"חיובי",neg:"שלילי",longs:"לונגים",shorts:"שורטים",
+  errNum:"הזינו מספרים תקינים.",errPos:"שווי נקוב, מחיר, מינוף ובטחונות חייבים להיות גדולים מ-0.",
+  errFee:"שיעורי עמלה והחלקה חייבים להיות 0 ומעלה ומתחת ל-100%.",errRate:"שיעור המימון חייב להיות בין ‎-100%‎ ל-100%.",
+  errInt:"האינטרוול חייב להיות גדול מ-0 ועד 24 שעות.",errDur:"משך ההחזקה חייב להיות 0 ומעלה."
+}};
+var EN={};
+document.querySelectorAll("[data-i18n]").forEach(function(el){EN[el.getAttribute("data-i18n")]=el.textContent;});
+EN.eqA="{side}: quantity {q} units. Friction is {f} of notional.";EN.eqB="Break-even price is {m} {dir} the entry price.";EN.above="above";EN.below="below";
+EN.fPay="{rs} funding: {payer} pay. You ({you}) pay about {amt} per interval.";
+EN.fRecv="{rs} funding: {payer} pay. You ({you}) receive about {amt} per interval.";
+EN.fNone="Zero funding rate: no payment either way.";EN.pos="Positive";EN.neg="Negative";EN.longs="longs";EN.shorts="shorts";
+EN.errNum="Enter valid numbers.";EN.errPos="Notional, price, margin and leverage must be greater than 0.";
+EN.errFee="Fee and slippage rates must be 0 or more and below 100%.";EN.errRate="The funding rate must be between -100% and 100%.";
+EN.errInt="The interval must be greater than 0 and at most 24 hours.";EN.errDur="Holding duration must be 0 or more.";
+T.en=EN;
+var lang="en";
+function t(k,v){var s=(T[lang][k]||EN[k]||"");if(v){for(var x in v){s=s.split("{"+x+"}").join(v[x]);}}return s;}
+function $(id){return document.getElementById(id);}
+function num(id){var v=$(id).value.trim();if(v==="")return NaN;var n=Number(v);return isFinite(n)?n:NaN;}
+function grp(sep){var w=sep.split(".");w[0]=w[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");return w.join(".");}
+function fix(x,d){var p=Math.pow(10,d);return Math.round((x+(x<0?-1e-12:1e-12))*p)/p;}
+function usd(x){var r=fix(x,2),neg=r<0;return(neg?"-":"")+"$"+grp(Math.abs(r).toFixed(2));}
+function sgnUsd(x){var r=fix(x,2);return(r>0?"+":"")+usd(r);}
+function trim(s){return s.indexOf(".")<0?s:s.replace(/0+$/,"").replace(/\.$/,"");}
+function price(x){var s=trim(Math.abs(fix(x,8)).toFixed(8));if(s.indexOf(".")<0||s.split(".")[1].length<2){s=Math.abs(fix(x,8)).toFixed(2);}return(x<0?"-":"")+"$"+grp(s);}
+function pct(x){var r=fix(x,6);return trim(r.toFixed(6))+"%";}
+function val(g){var b=document.querySelector(".seg[data-g='"+g+"'] button[aria-pressed='true']");return b?b.getAttribute("data-v"):null;}
+function dash(ids){ids.forEach(function(i){$(i).textContent="-";});}
+
+function calcA(){var e=$("a-err"),ids=["a-ef","a-xf","a-tf","a-sc","a-fr","a-mp","a-mu","a-be"];
+  var margin=val("mode")==="margin";$("a-mwrap").classList.toggle("hide",!margin);$("a-notional").readOnly=margin;
+  if(margin){var m=num("a-margin"),l=num("a-lev");
+    if(isNaN(m)||isNaN(l)){e.textContent=t("errNum");dash(ids);$("a-eq").textContent="";return;}
+    if(!(m>0&&l>0)){e.textContent=t("errPos");dash(ids);$("a-eq").textContent="";return;}
+    $("a-notional").value=String(fix(m*l,2));}
+  var n=num("a-notional"),p=num("a-price"),fe=num("a-fe"),fx=num("a-fx"),s=num("a-slip");
+  if([n,p,fe,fx,s].some(isNaN)){e.textContent=t("errNum");dash(ids);$("a-eq").textContent="";return;}
+  if(!(n>0&&p>0)){e.textContent=t("errPos");dash(ids);$("a-eq").textContent="";return;}
+  fe/=100;fx/=100;s=val("slipu")==="pct"?s/100:s/10000;
+  var side=val("sideA");
+  if(fe<0||fx<0||s<0||fe>=1||fx>=1||s>=1||(side==="short"&&fe+s>=1)){e.textContent=t("errFee");dash(ids);$("a-eq").textContent="";return;}
+  e.textContent="";
+  var ef=n*fe,xf=n*fx,sc=n*s,tf=ef+xf,fr=tf+sc;
+  var be=side==="long"?p*(1+fe+s)/(1-fx):p*(1-fe-s)/(1+fx),mv=Math.abs(be-p);
+  $("a-ef").textContent=usd(ef);$("a-xf").textContent=usd(xf);$("a-tf").textContent=usd(tf);$("a-sc").textContent=usd(sc);
+  $("a-fr").textContent=usd(fr);$("a-mp").textContent=pct(mv/p*100);$("a-mu").textContent=price(mv);$("a-be").textContent=price(be);
+  var eq=$("a-eq");eq.innerHTML="";var d1=document.createElement("div"),st=document.createElement("strong"),d2=document.createElement("div");
+  st.textContent=t("eqA",{side:t(side),q:trim(fix(n/p,8).toFixed(8)),f:pct(fr/n*100)});d1.appendChild(st);
+  d2.textContent=t("eqB",{m:price(mv),dir:t(side==="long"?"above":"below")});eq.appendChild(d1);eq.appendChild(d2);}
+
+function calcB(){var e=$("b-err"),ids=["b-n","b-per","b-cum","b-ann"],fl=$("b-flow");
+  function bad(k){e.textContent=t(k);dash(ids);fl.className="flow none";fl.textContent="-";}
+  var n=num("b-notional"),r=num("b-rate"),h=num("b-int"),d=num("b-dur");
+  if([n,r,h,d].some(isNaN))return bad("errNum");
+  if(!(n>0))return bad("errPos");
+  if(!(Math.abs(r)<100))return bad("errRate");
+  if(!(h>0&&h<=24))return bad("errInt");
+  if(d<0)return bad("errDur");
+  e.textContent="";
+  var hrs=val("duru")==="days"?d*24:d,cnt=Math.floor(hrs/h+1e-9),side=val("sideB");
+  var gross=n*r/100,net=side==="long"?gross:-gross,cum=net*cnt,ann=r*(24/h)*365;
+  $("b-n").textContent=String(cnt);$("b-per").textContent=sgnUsd(net);$("b-cum").textContent=sgnUsd(cum);
+  $("b-ann").textContent=(fix(ann,6)>0?"+":"")+pct(ann);
+  ["1","4","8"].forEach(function(v){var b=document.querySelector(".seg[data-g='intp'] button[data-v='"+v+"']");b.setAttribute("aria-pressed",String(Number(v)===h));});
+  if(r===0){fl.className="flow none";fl.textContent=t("fNone");return;}
+  var o={rs:t(r>0?"pos":"neg"),payer:t(r>0?"longs":"shorts"),you:t(side),amt:usd(Math.abs(net))};
+  var pay=net>0;fl.className="flow "+(pay?"pay":"receive");fl.textContent=t(pay?"fPay":"fRecv",o);}
+
+function setLang(l){lang=l;var h=document.documentElement;h.lang=l;h.dir=l==="he"?"rtl":"ltr";
+  $("lang-he").setAttribute("aria-pressed",String(l==="he"));$("lang-en").setAttribute("aria-pressed",String(l==="en"));
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"));});
+  calcA();calcB();try{localStorage.setItem("pe_crypto_fee_calc_lang",l);}catch(x){}}
+
+function syncPresets(inputId){var g=document.querySelector(".pre[data-for='"+inputId+"']"),v=num(inputId),hit=false;
+  g.querySelectorAll("button").forEach(function(b){var r=b.getAttribute("data-rate");var on=r!==""&&Number(r)===v;if(on)hit=true;b.setAttribute("aria-pressed",String(on));});
+  if(!hit)g.querySelector("button[data-rate='']").setAttribute("aria-pressed","true");}
+
+$("lang-he").addEventListener("click",function(){setLang("he");});
+$("lang-en").addEventListener("click",function(){setLang("en");});
+["t1","t2"].forEach(function(id,i){$(id).addEventListener("click",function(){
+  ["t1","t2"].forEach(function(o,j){$(o).setAttribute("aria-selected",String(i===j));$("p"+(j+1)).classList.toggle("on",i===j);});});});
+document.querySelectorAll(".seg").forEach(function(g){g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+  g.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+  if(g.getAttribute("data-g")==="intp"){$("b-int").value=b.getAttribute("data-v");}
+  calcA();calcB();});});
+document.querySelectorAll(".pre").forEach(function(g){g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+  var id=g.getAttribute("data-for"),r=b.getAttribute("data-rate");
+  if(r!==""){$(id).value=r;syncPresets(id);}else{g.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});$(id).focus();}
+  calcA();});});
+document.querySelectorAll("input").forEach(function(el){el.addEventListener("input",function(){
+  if(el.id==="a-fe"||el.id==="a-fx")syncPresets(el.id);calcA();calcB();});});
+
+var start="en";try{var q=new URLSearchParams(location.search).get("lang");start=q==="he"||q==="en"?q:(localStorage.getItem("pe_crypto_fee_calc_lang")||"en");}catch(x){}
+setLang(start==="he"?"he":"en");
+})();
+</script>
+</body>
+</html>
